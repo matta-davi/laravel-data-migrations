@@ -9,7 +9,7 @@ The preferred way to install this extension is through [composer](http://getcomp
 With Composer installed, you can then install the extension using the following commands:
 
 ```bash
-require friendsofcat/laravel-data-migrations
+composer require friendsofcat/laravel-data-migrations
 ```
 
 or add 
@@ -23,9 +23,22 @@ or add
 
 to the ```require``` section of your `composer.json` file.
 
+## Compatibility
+
+| Laravel | PHP |
+|---------|-----|
+| 10.x | 8.1+ |
+| 11.x | 8.2+ |
+| 12.x | 8.2+ |
+| 13.x | 8.3+ |
+
+Every Laravel 10.x release carries security advisories, so testing this package against Laravel 10 locally
+needs `composer update --no-security-blocking`.
+
 ## Configuration
 
-1. Register the ServiceProvider in your config/app.php service provider list. This step can be skipped in Laravel 5.5+
+1. The ServiceProvider is registered by package auto-discovery on every supported Laravel version. Register it manually
+in your config/app.php service provider list only if your application disabled package discovery.
 
 config/app.php
 ```php
@@ -65,12 +78,25 @@ The firts time you use it the data migrations table will be created.
 php artisan migrate-data [--path=]
 ```
 
+*Install command*
+```shell
+php artisan migrate-data:install [--database=]
+```
+Creates the data migrations table. It runs automatically the first time `migrate-data` is used.
+
 *Rollback migration command*
 ```shell
 php artisan migrate-data:rollback [--path=]
 ```
 
 The behavior of the migrations is the same as the regular migrations.
+
+## Testing
+
+```shell
+composer install
+composer test
+```
 
 ## License 
 Copyright &copy; 2018 José Lorente Martín <jose.lorente.martin@gmail.com>.
