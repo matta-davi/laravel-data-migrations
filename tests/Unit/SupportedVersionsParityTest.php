@@ -76,9 +76,18 @@ class SupportedVersionsParityTest extends TestCase
      */
     protected function majors($constraint)
     {
-        preg_match_all('/\^(\d+)\./', $constraint, $m);
+        $majors = [];
+        foreach (preg_split('/\s*\|\|?\s*/', trim($constraint)) as $alternative) {
+            // Fail closed: any alternative that is not a caret "^N.M" is a test failure.
+            $this->assertSame(
+                1,
+                preg_match('/^\^(\d+)\.\d+$/', $alternative, $m),
+                "Unparseable constraint alternative '{$alternative}' in '{$constraint}'"
+            );
+            $majors[] = (int) $m[1];
+        }
 
-        return array_map('intval', $m[1]);
+        return $majors;
     }
 
     /**
