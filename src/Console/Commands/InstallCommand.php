@@ -20,11 +20,14 @@ class InstallCommand extends BaseInstallCommand
 {
 
     /**
-     * The console command name.
+     * The name and signature of the console command.
+     *
+     * Declared as a signature so it takes precedence over the name or
+     * signature declared by the parent Laravel command.
      *
      * @var string
      */
-    protected $name = 'migrate-data:install';
+    protected $signature = 'migrate-data:install {--database= : The database connection to use}';
 
     /**
      * The console command description.

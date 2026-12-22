@@ -18,6 +18,26 @@ trait DataMigrationCommandTrait
 {
 
     /**
+     * Get the value of a command option.
+     *
+     * The parent Laravel migration commands may read options that the
+     * signatures of the package commands do not declare (for example
+     * "schema-only" on Laravel 13). Instead of throwing, an undeclared option
+     * resolves to null.
+     *
+     * @param  string|null $key
+     * @return mixed
+     */
+    public function option($key = null)
+    {
+        if ($key !== null && !$this->input->hasOption($key)) {
+            return null;
+        }
+
+        return parent::option($key);
+    }
+
+    /**
      * Get the path to the migration directory.
      *
      * @return string
