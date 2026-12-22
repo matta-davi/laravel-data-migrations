@@ -98,10 +98,33 @@ class SupportedVersionsParityTest extends TestCase
     protected function readmeTable()
     {
         $readme = file_get_contents(dirname(__DIR__, 2) . '/README.md');
-        preg_match_all('/^\|\s*(\d+)\.x\s*\|\s*(\d+\.\d+)\+\s*\|\s*$/m', $readme, $m, PREG_SET_ORDER);
+        $this->assertSame(1, preg_match('/^## Compatibility\s*$/m', $readme, $h, PREG_OFFSET_CAPTURE));
+        $section = substr($readme, $h[0][1] + strlen($h[0][0]));
 
         $table = [];
-        foreach ($m as $row) {
+        $inTable = false;
+        foreach (preg_split('/\R/', $section) as $line) {
+            $line = trim($line);
+            if (!$inTable) {
+                if ($line === '') {
+                    continue;
+                }
+                $inTable = true; // header row
+                $this->assertSame('|', $line[0], 'Compatibility section must start with a table');
+                continue;
+            }
+            if ($line === '' || $line[0] !== '|') {
+                break;
+            }
+            if (preg_match('/^\|\s*-+\s*\|\s*-+\s*\|$/', $line)) {
+                continue;
+            }
+            // Fail closed: every body row must be "| N.x | X.Y+ |".
+            $this->assertSame(
+                1,
+                preg_match('/^\|\s*(\d+)\.x\s*\|\s*(\d+\.\d+)\+\s*\|$/', $line, $row),
+                "Unparseable README compatibility row '{$line}'"
+            );
             $table[(int) $row[1]] = $row[2];
         }
 
